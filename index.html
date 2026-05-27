@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр: Возрастные задачи развития личности</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .trainer-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 10px 0 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        .attempt-badge {
+            display: inline-block;
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-top: 12px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .progress-section {
+            margin-bottom: 24px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #cbd5e1;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 14px;
+            text-align: center;
+            min-width: 85px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .stat-number {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .stat-number.green { color: #16a34a; }
+        .stat-number.red { color: #dc2626; }
+        .stat-number.amber { color: #d97706; }
+        .stat-number.blue { color: #3b82f6; }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .question-card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+            padding: clamp(24px, 4vw, 36px);
+            margin-bottom: 24px;
+            border: 2px solid #e2e8f0;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .question-card.correct {
+            border-color: #86efac;
+            box-shadow: 0 4px 24px rgba(34, 197, 94, 0.12);
+        }
+
+        .question-card.incorrect {
+            border-color: #fca5a5;
+            box-shadow: 0 4px 24px rgba(239, 68, 68, 0.08);
+        }
+
+        .category-label {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #3b82f6;
+            background: #eff6ff;
+            padding: 4px 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .thesis-text {
+            font-size: clamp(1rem, 2.8vw, 1.1rem);
+            line-height: 1.7;
+            color: #334155;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .answer-section label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+
+        .answer-select {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #1e293b;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .answer-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .answer-select:hover:not(:disabled) {
+            border-color: #94a3b8;
+        }
+
+        .answer-select:disabled {
+            background: #f8fafc;
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        .btn {
+            padding: 13px 26px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-check {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+            margin-top: 20px;
+        }
+
+        .btn-check:hover:not(:disabled) {
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-check:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+            margin-top: 12px;
+        }
+
+        .btn-next:hover {
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-nav {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            padding: 12px 24px;
+        }
+
+        .btn-nav:hover:not(:disabled) { background: #e2e8f0; }
+        .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .btn-complete {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+            margin-top: 8px;
+        }
+
+        .btn-complete:hover:not(:disabled) {
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-complete:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+            margin-top: 20px;
+        }
+
+        .btn-restart:hover {
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .feedback-box {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn 0.35s ease forwards;
+        }
+
+        .feedback-box.show { display: block; }
+        .feedback-box.correct { background: #ecfdf5; border: 1px solid #a7f3d0; }
+        .feedback-box.incorrect { background: #fef2f2; border: 1px solid #fecaca; }
+
+        .feedback-icon {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .feedback-box.correct .feedback-icon { color: #16a34a; }
+        .feedback-box.incorrect .feedback-icon { color: #dc2626; }
+
+        .feedback-text { font-size: 0.95rem; line-height: 1.6; }
+        .feedback-box.correct .feedback-text { color: #065f46; }
+        .feedback-box.incorrect .feedback-text { color: #7f1d1d; }
+
+        .attempt-meta {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .nav-buttons { display: flex; gap: 12px; justify-content: space-between; margin-bottom: 14px; }
+        .action-buttons { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
+        /* Results Screen */
+        .results-card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+            padding: clamp(24px, 4vw, 36px);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 28px;
+        }
+
+        .results-header { text-align: center; margin-bottom: 24px; }
+        .results-score {
+            font-size: clamp(2rem, 6vw, 3.2rem);
+            font-weight: 800;
+            color: #16a34a;
+            margin-bottom: 6px;
+        }
+        .results-subtitle { font-size: 1.05rem; color: #475569; font-weight: 500; }
+
+        .results-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .summary-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .summary-box .val { font-size: 1.4rem; font-weight: 800; color: #1e293b; }
+        .summary-box .lbl { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+
+        .history-section {
+            margin-bottom: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .history-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .history-table th, .history-table td {
+            padding: 10px 12px;
+            text-align: center;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .history-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .history-table tr:last-child td { border-bottom: none; }
+        .history-table tr.current-row td { background: #eff6ff; font-weight: 600; color: #2563eb; }
+
+        .history-msg {
+            text-align: center;
+            font-size: 1rem;
+            padding: 14px;
+            border-radius: 10px;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .instructions {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 8px;
+        }
+
+        .instructions h3 { font-size: 0.95rem; font-weight: 700; color: #1e293b; margin-bottom: 10px; }
+        .instructions ol { padding-left: 20px; font-size: 0.9rem; color: #475569; line-height: 1.8; }
+        .instructions li { margin-bottom: 2px; }
+
+        .hidden { display: none !important; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.35s ease forwards; }
+
+        @media (max-width: 480px) {
+            .history-table { font-size: 0.8rem; }
+            .history-table th, .history-table td { padding: 8px 6px; }
+            .stats-bar { gap: 8px; }
+            .stat-item { min-width: 70px; padding: 6px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="trainer-container">
+        <div class="header">
+            <h1>Тренажёр: Возрастные задачи развития личности</h1>
+            <p class="subtitle">Проверьте правильность заполненной таблицы по рабочей тетради</p>
+            <div class="attempt-badge">Попытка <span id="attemptBadge">1</span></div>
+        </div>
+
+        <!-- Экран вопросов -->
+        <div id="quizScreen">
+            <div class="stats-bar" id="statsBar">
+                <div class="stat-item"><div class="stat-number green" id="statCorrect">0</div><div class="stat-label">Верно</div></div>
+                <div class="stat-item"><div class="stat-number red" id="statIncorrect">0</div><div class="stat-label">Ошибки</div></div>
+                <div class="stat-item"><div class="stat-number amber" id="statAttempts">0</div><div class="stat-label">Проверок</div></div>
+                <div class="stat-item"><div class="stat-number blue" id="statRemaining">18</div><div class="stat-label">Осталось</div></div>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-info">
+                    <span id="progressLabel">Вопрос 1 из 18</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="question-card fade-in" id="questionCard">
+                <span class="category-label" id="categoryLabel">Категория 1</span>
+                <p class="thesis-text" id="thesisText"></p>
+                <div class="answer-section">
+                    <label for="answerSelect">К какому возрастному этапу относится этот тезис?</label>
+                    <select class="answer-select" id="answerSelect">
+                        <option value="" disabled selected>Выберите возрастной этап…</option>
+                        <option value="Младенчество (0–1 год)">Младенчество (0–1 год)</option>
+                        <option value="Раннее детство (1–3 года)">Раннее детство (1–3 года)</option>
+                        <option value="Дошкольный возраст (3–7 лет)">Дошкольный возраст (3–7 лет)</option>
+                        <option value="Младший школьный возраст (7–11 лет)">Младший школьный возраст (7–11 лет)</option>
+                        <option value="Подростковый возраст (11–15 лет)">Подростковый возраст (11–15 лет)</option>
+                        <option value="Юность (15–18 лет)">Юность (15–18 лет)</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-check" id="btnCheck" disabled>✓ Проверить ответ</button>
+
+                <div class="feedback-box" id="feedbackBox">
+                    <div class="feedback-icon" id="feedbackIcon"></div>
+                    <div class="feedback-text" id="feedbackText"></div>
+                    <div class="attempt-meta" id="attemptMeta"></div>
+                </div>
+
+                <div class="action-buttons hidden" id="actionButtons"></div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-nav" id="btnPrev" disabled>← Назад</button>
+                <button class="btn btn-nav" id="btnSkipNext">Далее →</button>
+            </div>
+            <button class="btn btn-complete" id="btnComplete" disabled>Завершить попытку</button>
+        </div>
+
+        <!-- Экран результатов -->
+        <div id="resultsScreen" class="hidden">
+            <div class="results-card fade-in">
+                <div class="results-header">
+                    <div class="results-score" id="resultsScore">18/18</div>
+                    <p class="results-subtitle" id="resultsSubtitle">Попытка завершена</p>
+                </div>
+                <div class="results-summary-grid" id="resultsSummary"></div>
+                <div class="history-msg" id="historyMsg"></div>
+                <div class="history-section" id="historySection">
+                    <div class="history-title">История попыток</div>
+                    <table class="history-table" id="historyTable">
+                        <thead><tr><th>№</th><th>С 1-й попытки</th><th>Ошибок</th><th>Всего проверок</th></tr></thead>
+                        <tbody id="historyBody"></tbody>
+                    </table>
+                </div>
+                <button class="btn btn-restart" id="btnRestart">🔄 Начать следующую попытку</button>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Как пользоваться тренажёром</h3>
+            <ol>
+                <li>Порядок вопросов меняется случайным образом в каждой попытке, чтобы исключить запоминание последовательности.</li>
+                <li>Отвечайте на вопросы, опираясь на свою заполненную таблицу.</li>
+                <li>После каждого ответа вы увидите результат. При ошибке правильный ответ не показывается — выберите другой вариант.</li>
+                <li>Когда все 18 вопросов решены, нажмите «Завершить попытку», чтобы увидеть статистику и начать новую попытку.</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // === Данные (исходный массив, не изменяется) ===
+        const sourceQuestions = [
+            { category: "Категория 1: Общая характеристика", thesis: "Строительство фундамента личности: базовое доверие или недоверие к миру (по Э. Эриксону). Отсутствие самосознания и самооценки.", correctAnswer: "Младенчество (0–1 год)" },
+            { category: "Категория 1: Общая характеристика", thesis: "Рождение самостоятельности: «я сам!», отделение от матери, развитие воли и инициативы. Первая завышенная самооценка как защитный механизм.", correctAnswer: "Раннее детство (1–3 года)" },
+            { category: "Категория 1: Общая характеристика", thesis: "Инициатива через сюжетно-ролевую игру: воображение, моральные представления, умение договариваться. К концу этапа — готовность к школе, начало рефлексии.", correctAnswer: "Дошкольный возраст (3–7 лет)" },
+            { category: "Категория 1: Общая характеристика", thesis: "Трудолюбие и переход к реалистичной самооценке. Учёба становится ведущей деятельностью. Формируется чувство компетентности или неполноценности.", correctAnswer: "Младший школьный возраст (7–11 лет)" },
+            { category: "Категория 1: Общая характеристика", thesis: "Поиск идентичности («Кто я?»). Примерка множества ролей, гормональная перестройка, сепарация от семьи. Самооценка — «американские горки».", correctAnswer: "Подростковый возраст (11–15 лет)" },
+            { category: "Категория 1: Общая характеристика", thesis: "Мировоззрение и зрелая самооценка. Выбор профессии, ценностей, спутника жизни. Характер стабилизируется, появляется ответственность и рефлексия.", correctAnswer: "Юность (15–18 лет)" },
+            { category: "Категория 2: Влияние социума", thesis: "Социум предельно узок — один значимый взрослый (обычно мать), «первичная диада». От предсказуемости, заботы и тепла зависит чувство безопасности.", correctAnswer: "Младенчество (0–1 год)" },
+            { category: "Категория 2: Влияние социума", thesis: "Социум расширяется до круга близких (отец, бабушки, дедушки). Задача — дать разрешение на автономию или заблокировать её запретами и гиперопекой.", correctAnswer: "Раннее детство (1–3 года)" },
+            { category: "Категория 2: Влияние социума", thesis: "Социум резко расширяется (сверстники, воспитатели, родители других детей). Группа сверстников становится «зеркалом» для сравнения себя с другими.", correctAnswer: "Дошкольный возраст (3–7 лет)" },
+            { category: "Категория 2: Влияние социума", thesis: "Появляется институализированная система — школа. Учитель становится носителем социальной нормы. Оценка становится публичной и универсальной. Класс — первый официальный коллектив.", correctAnswer: "Младший школьный возраст (7–11 лет)" },
+            { category: "Категория 2: Влияние социума", thesis: "На первый план выходит группа сверстников (главное «зеркало»). Значимость взрослых (родителей, учителей) временно падает. Риск: буллинг, изоляция, попадание в деструктивную группу.", correctAnswer: "Подростковый возраст (11–15 лет)" },
+            { category: "Категория 2: Влияние социума", thesis: "Общество требует взрослых решений и готовности отвечать за последствия (экзамены, вуз, работа). Социум представлен не только ближним кругом, но и абстрактным обществом в целом.", correctAnswer: "Юность (15–18 лет)" },
+            { category: "Категория 3: Задачи в системе образования", thesis: "Обеспечить стабильную, предсказуемую и эмоционально тёплую среду, где у каждого ребёнка есть «свой» взрослый (важно для яслей и системы раннего развития).", correctAnswer: "Младенчество (0–1 год)" },
+            { category: "Категория 3: Задачи в системе образования", thesis: "Терпеливо поддерживать самостоятельность, не стыдить за неудачи, транслировать чёткие и стабильные границы без оценочных ярлыков личности, не сравнивать детей друг с другом.", correctAnswer: "Раннее детство (1–3 года)" },
+            { category: "Категория 3: Задачи в системе образования", thesis: "Создавать пространство для сюжетно-ролевой игры, обучать базовым социальным навыкам (делиться, ждать очереди, просить помощи, мириться), поддерживать инициативу без наказания за ошибки.", correctAnswer: "Дошкольный возраст (3–7 лет)" },
+            { category: "Категория 3: Задачи в системе образования", thesis: "Формировать учебную мотивацию, основанную на старании, обучать рефлексии, создавать ситуацию успеха для каждого ребёнка, обучать работе в коллективе с балансом дисциплины и свободы.", correctAnswer: "Младший школьный возраст (7–11 лет)" },
+            { category: "Категория 3: Задачи в системе образования", thesis: "Смена роли учителя с «надзирателя» на «наставника», делегирование ответственности, организация проектной работы, создание пространства для поиска идентичности, профилактика буллинга.", correctAnswer: "Подростковый возраст (11–15 лет)" },
+            { category: "Категория 3: Задачи в системе образования", thesis: "Помощь в профессиональном самоопределении, формирование мировоззрения через диалог, обучение ответственности за выбор, развитие рефлексии и самоуправления, подготовка к взрослой жизни.", correctAnswer: "Юность (15–18 лет)" }
+        ];
+
+        // === Состояние ===
+        const totalQuestions = sourceQuestions.length;
+        let currentAttempt = 1;
+        let currentIndex = 0;
+        let attemptHistory = []; // { num, firstTry, mistakes, totalChecks }
+        let answers = [];
+        let displayQuestions = []; // Массив вопросов для текущей попытки (перемешанный)
+
+        /**
+         * Алгоритм перемешивания массива (Fisher-Yates)
+         */
+        function shuffleArray(array) {
+            let currentIndexArr = array.length, randomIndex;
+            // Копируем массив, чтобы не мутировать исходный, если передан оригинал
+            const arr = [...array]; 
+            while (currentIndexArr != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndexArr);
+                currentIndexArr--;
+                [arr[currentIndexArr], arr[randomIndex]] = [
+                    arr[randomIndex], arr[currentIndexArr]];
+            }
+            return arr;
+        }
+
+        function initAnswers() {
+            answers = [];
+            for (let i = 0; i < totalQuestions; i++) {
+                answers.push({ selected: null, status: 'unanswered', attempts: 0, wrongAttempts: 0, wrongSelections: [] });
+            }
+        }
+
+        // === DOM-элементы ===
+        const quizScreen = document.getElementById('quizScreen');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const attemptBadge = document.getElementById('attemptBadge');
+        const progressLabel = document.getElementById('progressLabel');
+        const progressPercentEl = document.getElementById('progressPercent');
+        const progressFill = document.getElementById('progressFill');
+        const categoryLabel = document.getElementById('categoryLabel');
+        const thesisText = document.getElementById('thesisText');
+        const answerSelect = document.getElementById('answerSelect');
+        const questionCard = document.getElementById('questionCard');
+        const btnCheck = document.getElementById('btnCheck');
+        const feedbackBox = document.getElementById('feedbackBox');
+        const feedbackIcon = document.getElementById('feedbackIcon');
+        const feedbackText = document.getElementById('feedbackText');
+        const attemptMeta = document.getElementById('attemptMeta');
+        const actionButtons = document.getElementById('actionButtons');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnSkipNext = document.getElementById('btnSkipNext');
+        const btnComplete = document.getElementById('btnComplete');
+        const btnRestart = document.getElementById('btnRestart');
+        const statCorrect = document.getElementById('statCorrect');
+        const statIncorrect = document.getElementById('statIncorrect');
+        const statAttempts = document.getElementById('statAttempts');
+        const statRemaining = document.getElementById('statRemaining');
+        const resultsScore = document.getElementById('resultsScore');
+        const resultsSubtitle = document.getElementById('resultsSubtitle');
+        const resultsSummary = document.getElementById('resultsSummary');
+        const historyMsg = document.getElementById('historyMsg');
+        const historyBody = document.getElementById('historyBody');
+
+        // === Функции ===
+
+        function updateStats() {
+            let correctCount = 0, wrongCount = 0, totalAtt = 0, remainingCount = 0;
+            for (let i = 0; i < totalQuestions; i++) {
+                if (answers[i].status === 'correct') correctCount++;
+                else remainingCount++;
+                wrongCount += answers[i].wrongAttempts;
+                totalAtt += answers[i].attempts;
+            }
+            statCorrect.textContent = correctCount;
+            statIncorrect.textContent = wrongCount;
+            statAttempts.textContent = totalAtt;
+            statRemaining.textContent = remainingCount;
+        }
+
+        function updateProgress() {
+            const answeredCount = answers.filter(a => a.status === 'correct').length;
+            const percent = Math.round((answeredCount / totalQuestions) * 100);
+            progressLabel.textContent = `Вопрос ${currentIndex + 1} из ${totalQuestions}`;
+            progressPercentEl.textContent = `${percent}%`;
+            progressFill.style.width = `${percent}%`;
+        }
+
+        function renderQuestion() {
+            const q = displayQuestions[currentIndex]; // Используем перемешанный массив
+            const a = answers[currentIndex];
+
+            categoryLabel.textContent = q.category;
+            thesisText.textContent = q.thesis;
+            answerSelect.value = a.selected || '';
+            
+            questionCard.classList.remove('correct', 'incorrect');
+            feedbackBox.classList.remove('show', 'correct', 'incorrect');
+            actionButtons.classList.add('hidden');
+            actionButtons.innerHTML = '';
+            btnCheck.classList.add('hidden');
+            btnCheck.disabled = false;
+
+            if (a.status === 'correct') {
+                answerSelect.disabled = true;
+                questionCard.classList.add('correct');
+                feedbackBox.classList.add('show', 'correct');
+                feedbackIcon.innerHTML = '✅ Верно!';
+                feedbackText.textContent = 'Вы правильно определили возрастной этап.';
+                attemptMeta.textContent = a.attempts === 1 ? 'Решено с первой попытки!' : `Потребовалось попыток: ${a.attempts}`;
+
+                actionButtons.classList.remove('hidden');
+                if (currentIndex < totalQuestions - 1) {
+                    const nxt = document.createElement('button');
+                    nxt.className = 'btn btn-next';
+                    nxt.textContent = 'Следующий вопрос →';
+                    nxt.addEventListener('click', () => { currentIndex++; renderQuestion(); window.scrollTo({ top: 200, behavior: 'smooth' }); });
+                    actionButtons.appendChild(nxt);
+                }
+            } else {
+                answerSelect.disabled = false;
+                btnCheck.classList.remove('hidden');
+            }
+
+            btnPrev.disabled = (currentIndex === 0);
+            const allAnswered = answers.every(item => item.status === 'correct');
+            btnComplete.disabled = !allAnswered;
+
+            updateProgress();
+            updateStats();
+        }
+
+        function checkAnswer() {
+            const selected = answerSelect.value;
+            if (!selected) return;
+
+            // Сравниваем с правильным ответом из текущего (перемешанного) вопроса
+            const correct = displayQuestions[currentIndex].correctAnswer;
+            
+            answers[currentIndex].selected = selected;
+            answers[currentIndex].attempts++;
+
+            if (selected === correct) {
+                answers[currentIndex].status = 'correct';
+                questionCard.classList.add('correct');
+                feedbackBox.classList.add('show', 'correct');
+                feedbackIcon.innerHTML = '✅ Верно!';
+                feedbackText.textContent = 'Вы правильно определили возрастной этап.';
+                attemptMeta.textContent = answers[currentIndex].attempts === 1 ? 'Решено с первой попытки!' : `Потребовалось попыток: ${answers[currentIndex].attempts}`;
+                answerSelect.disabled = true;
+                btnCheck.classList.add('hidden');
+
+                actionButtons.classList.remove('hidden');
+                actionButtons.innerHTML = '';
+                if (currentIndex < totalQuestions - 1) {
+                    const nxt = document.createElement('button');
+                    nxt.className = 'btn btn-next';
+                    nxt.textContent = 'Следующий вопрос →';
+                    nxt.addEventListener('click', () => { currentIndex++; renderQuestion(); window.scrollTo({ top: 200, behavior: 'smooth' }); });
+                    actionButtons.appendChild(nxt);
+                }
+            } else {
+                answers[currentIndex].status = 'unanswered';
+                answers[currentIndex].wrongAttempts++;
+                answers[currentIndex].wrongSelections.push(selected);
+                questionCard.classList.add('incorrect');
+                feedbackBox.classList.add('show', 'incorrect');
+                feedbackIcon.innerHTML = '❌ Неверно';
+                feedbackText.textContent = 'Этот ответ не подходит. Попробуйте выбрать другой вариант.';
+                attemptMeta.textContent = `Неправильных попыток: ${answers[currentIndex].wrongAttempts}`;
+                answerSelect.selectedIndex = 0;
+                answerSelect.focus();
+                btnCheck.classList.remove('hidden');
+            }
+            updateProgress();
+            updateStats();
+        }
+
+        function showResults() {
+            const firstTry = answers.filter(a => a.attempts === 1 && a.status === 'correct').length;
+            const mistakes = answers.reduce((sum, a) => sum + a.wrongAttempts, 0);
+            const totalChecks = answers.reduce((sum, a) => sum + a.attempts, 0);
+
+            attemptHistory.push({ num: currentAttempt, firstTry, mistakes, totalChecks });
+
+            resultsScore.textContent = `${firstTry}/18`;
+            resultsSubtitle.textContent = `Попытка ${currentAttempt} завершена`;
+            historyMsg.textContent = mistakes === 0 
+                ? '🎉 Отлично! Все ответы правильные с первой попытки!' 
+                : `💡 Допущено ошибок: ${mistakes}. Внимательно проверьте соответствующие ячейки в рабочей тетради.`;
+
+            resultsSummary.innerHTML = `
+                <div class="summary-box"><div class="val">${firstTry}</div><div class="lbl">С 1-й попытки</div></div>
+                <div class="summary-box"><div class="val" style="color:#dc2626">${mistakes}</div><div class="lbl">Ошибок</div></div>
+                <div class="summary-box"><div class="val" style="color:#d97706">${totalChecks}</div><div class="lbl">Всего проверок</div></div>
+            `;
+
+            historyBody.innerHTML = '';
+            attemptHistory.forEach(h => {
+                const tr = document.createElement('tr');
+                if (h.num === currentAttempt) tr.className = 'current-row';
+                tr.innerHTML = `<td>${h.num}</td><td>${h.firstTry}</td><td>${h.mistakes}</td><td>${h.totalChecks}</td>`;
+                historyBody.appendChild(tr);
+            });
+
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restartTrainer() {
+            currentAttempt++;
+            attemptBadge.textContent = currentAttempt;
+            currentIndex = 0;
+            
+            // Перемешиваем вопросы для новой попытки
+            displayQuestions = shuffleArray(sourceQuestions);
+            
+            initAnswers();
+            answerSelect.selectedIndex = 0;
+            resultsScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // === Обработчики ===
+        btnCheck.addEventListener('click', checkAnswer);
+        btnPrev.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; renderQuestion(); window.scrollTo({ top: 200, behavior: 'smooth' }); } });
+        btnSkipNext.addEventListener('click', () => { if (currentIndex < totalQuestions - 1) { currentIndex++; renderQuestion(); window.scrollTo({ top: 200, behavior: 'smooth' }); } });
+        btnComplete.addEventListener('click', showResults);
+        btnRestart.addEventListener('click', restartTrainer);
+        answerSelect.addEventListener('change', () => { btnCheck.disabled = false; });
+
+        document.addEventListener('keydown', (e) => {
+            if (resultsScreen.classList.contains('hidden') && e.key === 'Enter' && !btnCheck.disabled && !btnCheck.classList.contains('hidden')) {
+                e.preventDefault(); checkAnswer();
+            }
+        });
+
+        // === Инициализация (первый запуск) ===
+        displayQuestions = shuffleArray(sourceQuestions); // Перемешиваем сразу при загрузке
+        initAnswers();
+        renderQuestion();
+    </script>
+</body>
+</html>
+
